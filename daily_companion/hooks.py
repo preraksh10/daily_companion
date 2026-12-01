@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["frappe"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -268,7 +268,12 @@ app_license = "mit"
 # on_social_login = "daily_companion.auth.on_social_login"
 
 # Automatically update python controller files with type annotations for this app.
-# export_python_type_annotations = True
+export_python_type_annotations = True
+
+# Every @frappe.whitelist() function must annotate all its arguments.
+# Frappe validates annotated arguments at call time; CI enforces annotations
+# via .github/scripts/check_whitelist_annotations.py
+require_type_annotated_api_methods = True
 
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
@@ -278,4 +283,3 @@ app_license = "mit"
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-

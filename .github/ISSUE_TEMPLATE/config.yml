@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & discussions
+    url: https://discuss.frappe.io
+    about: Ask usage questions on the Frappe Forum.

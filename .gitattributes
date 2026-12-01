@@ -1,0 +1,11 @@
+# Normalize all text files to LF (Frappe/Linux standard), regardless of OS.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
