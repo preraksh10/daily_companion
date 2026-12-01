@@ -6,8 +6,8 @@
 
 A free, open-source app for any [Frappe](https://frappe.io) site — works with ERPNext, Frappe CRM, Frappe HR, Helpdesk, India Compliance and more.
 
-[![CI](https://github.com/OWNER/daily_companion/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/daily_companion/actions/workflows/ci.yml)
-[![Linters](https://github.com/OWNER/daily_companion/actions/workflows/linter.yml/badge.svg)](https://github.com/OWNER/daily_companion/actions/workflows/linter.yml)
+[![CI](https://github.com/preraksh10/daily_companion/actions/workflows/ci.yml/badge.svg)](https://github.com/preraksh10/daily_companion/actions/workflows/ci.yml)
+[![Linters](https://github.com/preraksh10/daily_companion/actions/workflows/linter.yml/badge.svg)](https://github.com/preraksh10/daily_companion/actions/workflows/linter.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](license.txt)
 
 </div>
@@ -34,7 +34,7 @@ Only `frappe` is required. Other apps are detected automatically.
 
 ```bash
 cd $PATH_TO_YOUR_BENCH
-bench get-app https://github.com/OWNER/daily_companion --branch develop
+bench get-app https://github.com/preraksh10/daily_companion --branch develop
 bench --site your-site.local install-app daily_companion
 ```
 

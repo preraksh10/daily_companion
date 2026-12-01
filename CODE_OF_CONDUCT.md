@@ -6,6 +6,6 @@ In short: be respectful and inclusive, give and accept constructive feedback gra
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the maintainers at **maintainers@example.com**. All complaints will be reviewed and investigated promptly and fairly, and the privacy of the reporter will be respected.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the maintainer through a [private security advisory](https://github.com/preraksh10/daily_companion/security/advisories/new) (use it for conduct reports too) or via the maintainer's GitHub profile, [github.com/preraksh10](https://github.com/preraksh10). All complaints will be reviewed and investigated promptly and fairly, and the privacy of the reporter will be respected.
 
 Maintainers may remove, edit, or reject comments, commits, code, issues, and other contributions that do not align with this Code of Conduct, and may temporarily or permanently ban contributors for behavior they deem inappropriate.

@@ -7,7 +7,7 @@ Thanks for helping! This guide covers setup, coding standards and the pull-reque
 1. A Frappe **v16** bench (Python 3.14, Node 24). See the [Frappe docs](https://docs.frappe.io/framework/user/en/installation).
 2. Get the app and install it on a development site:
    ```bash
-   bench get-app https://github.com/OWNER/daily_companion --branch develop
+   bench get-app https://github.com/preraksh10/daily_companion --branch develop
    bench --site dev.localhost install-app daily_companion
    bench --site dev.localhost set-config developer_mode 1
    ```

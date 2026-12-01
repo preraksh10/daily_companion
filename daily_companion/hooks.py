@@ -1,8 +1,8 @@
 app_name = "daily_companion"
 app_title = "Daily Companion"
-app_publisher = "Daily Companion Contributors"
+app_publisher = "Prerak Shah"
 app_description = "Capture from your phone, see your day, and sync Frappe dates to your calendar"
-app_email = "maintainers@example.com"
+app_email = "316894298+preraksh10@users.noreply.github.com"
 app_license = "mit"
 
 # Apps
