@@ -5,48 +5,54 @@ on:
     branches:
       - develop
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
-  group: develop-daily_companion-${{ github.event.number }}
+  group: ci-${{ github.workflow }}-${{ github.event.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   tests:
+    name: Server tests (${{ matrix.name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
-    name: Server
+      matrix:
+        include:
+          - name: frappe-only
+            extra_apps: ""
+          - name: erpnext+india_compliance
+            extra_apps: "erpnext india_compliance"
 
     services:
       redis-cache:
-        image: redis:alpine
+        image: redis:7-alpine
         ports:
           - 13000:6379
       redis-queue:
-        image: redis:alpine
+        image: redis:7-alpine
         ports:
           - 11000:6379
       mariadb:
-        image: mariadb:11.8
+        image: mariadb:10.11
         env:
-          MYSQL_ROOT_PASSWORD: root
+          MARIADB_ROOT_PASSWORD: root
         ports:
           - 3306:3306
-        options: --health-cmd="mariadb-admin ping" --health-interval=5s --health-timeout=2s --health-retries=3
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=2s --health-retries=20
 
     steps:
       - name: Clone
         uses: actions/checkout@v6
 
-      - name: Find tests
-        run: |
-          echo "Finding tests"
-          grep -rn "def test" > /dev/null
-
       - name: Setup Python
         uses: actions/setup-python@v6
         with:
-          python-version: '3.14'
+          python-version: "3.14"
 
       - name: Setup Node
         uses: actions/setup-node@v6
@@ -58,48 +64,63 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/*requirements.txt', '**/pyproject.toml', '**/setup.py', '**/setup.cfg') }}
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/pyproject.toml') }}
           restore-keys: |
             ${{ runner.os }}-pip-
-            ${{ runner.os }}-
 
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: 'echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT'
-
-      - uses: actions/cache@v4
-        id: yarn-cache
-        with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-
-      - name: Install MariaDB Client
+      - name: Install MariaDB client
         run: |
-          sudo apt update
-          sudo apt-get install mariadb-client
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client
 
-      - name: Setup
+      - name: Init bench (Frappe version-16)
         run: |
           pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+          bench init --skip-redis-config-generation --skip-assets \
+            --frappe-branch version-16 --python "$(which python)" ~/frappe-bench
 
-      - name: Install
+      - name: Get apps
         working-directory: /home/runner/frappe-bench
         run: |
-          bench get-app daily_companion $GITHUB_WORKSPACE
+          for app in ${{ matrix.extra_apps }}; do
+            case "$app" in
+              erpnext) bench get-app erpnext --branch version-16 --skip-assets ;;
+              india_compliance) bench get-app https://github.com/resilient-tech/india-compliance.git --branch version-16 --skip-assets ;;
+            esac
+          done
+          bench get-app daily_companion "$GITHUB_WORKSPACE" --skip-assets
           bench setup requirements --dev
-          bench new-site --db-root-password root --admin-password admin test_site
-          bench --site test_site install-app daily_companion
-          bench build
         env:
-          CI: 'Yes'
+          CI: "Yes"
 
-      - name: Run Tests
+      - name: Create test site
         working-directory: /home/runner/frappe-bench
         run: |
+          bench new-site --db-root-password root --admin-password admin --mariadb-user-host-login-scope=% test_site
+          for app in ${{ matrix.extra_apps }}; do bench --site test_site install-app "$app"; done
+          bench --site test_site install-app daily_companion
           bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app daily_companion
+          bench build --app daily_companion
+        env:
+          CI: "Yes"
+
+      - name: Run tests with coverage
+        working-directory: /home/runner/frappe-bench
+        run: bench --site test_site run-tests --app daily_companion --coverage
         env:
           TYPE: server
+
+      - name: Uninstall / reinstall check
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site test_site uninstall-app daily_companion --yes --no-backup
+          bench --site test_site install-app daily_companion
+          bench --site test_site migrate
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.name }}
+          path: /home/runner/frappe-bench/sites/coverage.xml
+          if-no-files-found: ignore
