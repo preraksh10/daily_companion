@@ -61,7 +61,7 @@ jobs:
           check-latest: true
 
       - name: Cache pip
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ hashFiles('**/pyproject.toml') }}
@@ -72,6 +72,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y mariadb-client
+          # Recent MariaDB clients require SSL by default; the MariaDB 10.11 service
+          # (same version as production) has SSL off. Same fix as the production startup.sh.
+          printf '[client]\nskip-ssl\n' > ~/.my.cnf
+          chmod 600 ~/.my.cnf
+          mariadb --version
+          mariadb -h 127.0.0.1 -uroot -proot -e "select version();"
 
       - name: Init bench (Frappe version-16)
         run: |
@@ -100,7 +106,7 @@ jobs:
           for app in ${{ matrix.extra_apps }}; do bench --site test_site install-app "$app"; done
           bench --site test_site install-app daily_companion
           bench --site test_site set-config allow_tests true
-          bench build --app daily_companion
+          bench build
         env:
           CI: "Yes"
 
@@ -119,7 +125,7 @@ jobs:
 
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: coverage-${{ matrix.name }}
           path: /home/runner/frappe-bench/sites/coverage.xml
