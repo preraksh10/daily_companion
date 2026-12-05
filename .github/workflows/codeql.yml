@@ -26,7 +26,7 @@ jobs:
         # javascript-typescript is added in Phase 2 when the app ships JS (CodeQL fails on repos with no JS).
         language: [python]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
